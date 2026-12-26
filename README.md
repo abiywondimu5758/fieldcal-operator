@@ -9,6 +9,7 @@ Every prospect is simulated and every message stays in a local sandbox.
 ```sh
 make setup
 make test                    # no key needed
+make verify-evidence         # check the submitted run without rewriting it
 make week                    # four simulated weeks with the offline stand-in
 cp .env.example .env         # add your Gemini key
 make all MODEL=gemini        # the real run, the evals and the documents
@@ -17,7 +18,7 @@ make serve                   # answer Sim Hours on the operator contract, by rel
 
 For `make serve`, register an endpoint on Sim Hours with the contract operator@1.0.0 and the transport Relay, and put its key in `.env`. Each run keeps its own folder in `runs/market/`, with every call in `wire.jsonl`.
 
-The offline stand-in is a set of rules. It proves the plumbing and costs nothing. It is not evidence about the agents' judgement, and `RESULTS.md` says so whenever it was used.
+The archived four-week run uses offline rules. Token counts are estimates and provider cost is unmeasured. See [Validation and evidence](VALIDATION.md) for the evaluation method, business goal, concrete traces and limits. New runs from `make week` write to `runs/work` by default. Run `make all` in a scratch copy if you want to regenerate reports without replacing the submitted reports and top-level exports.
 
 ## Where to look
 

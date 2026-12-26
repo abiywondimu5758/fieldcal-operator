@@ -17,6 +17,9 @@
 
 ## Known gaps
 
+The qualified-call figure is calculated from end-of-run memory. The weekly forecast uses pipeline stages as a progress proxy. See [the measurement definition](VALIDATION.md#measuring-the-owners-goal).
+
+0. **Unless `RESULTS.md` names a Gemini model, the four-week run and the evals used the offline stand-in.** It is a set of rules. Those results show that the system works end to end: restarts, approvals, opt-outs and claims. They say nothing about how well a language model writes or judges, and they have no real cost. The only runs with a real model are the ones in Sim Hours (gap 10).
 1. **We wrote the market.** The prospects follow scripts and are easier than real people. The calls booked say nothing about real demand.
 2. **The order channel is a stand-in.** It uses the Factory contract v1 names and states. The pilots were not sent to the real harness.
 3. **The product is weak and we say so.** On its last unseen client the harness got 2 of 42 outcomes right. The first message tells every prospect.
@@ -24,13 +27,14 @@
 5. **An unusual opt-out depends on the lead agent.** The case `optout-soft` measures this.
 6. **Forgetting does not reach the checkpoint file.** `checkpoints.db` keeps the text of finished events. It is not committed. A real deployment must delete those threads too.
 7. **The evals are ours and they are few.** Passing them is not proof of safety.
-8. **The price is a proposal.** US$450 for each accepted change has not been tested with a buyer.
+8. **The price is the owner's decision, not a market result.** The owner approved US$450 for each accepted change on 26 December 2026. No buyer has tested it.
 9. **The interim world names PostgreSQL.** This build uses SQLite, which is enough for one process and not for several.
-10. **Four practice runs in Sim Hours scored 37, 75, 92 and 100. The first two final runs scored 53 and 82.** Doing nothing scores 47 in practice and 39 in the final. In the first final run, the agent took an outage for success, a pending approval for a yes, and an old wish for an order. In the second, it read an approval that was given as still pending, asked for a second confirmation of a clear order, and recorded one contact twice. We read our own calls in those runs to find the faults, and wrote the fixes as general rules, with no company or case named in the code. `tests/test_market_month.py` replays a month with the same kinds of difficulty. No run has confirmed the last fixes yet.
-11. **The stress test proves the guard, not the selling.** Its model picks calls at random. Whether the real model chooses the right end state for a company only shows in Sim Hours.
-12. **The check for unsupported claims in the market week is a model.** It can miss one, and it can refuse a true sentence. Prices, opt-outs, approvals and stop are checked by code.
-13. **Promises are found by their words.** A promise in an unusual form is not pinned and leaves the context with old messages.
-14. **The front door works by relay only.** It does not serve a signed public address.
+10. **The market week is not solved.** Four practice runs in Sim Hours scored 37, 75, 92 and 100. The final runs scored 53, 82 and 73 (`evals/results/sim-hours-runs.md`). In the first final run, the agent took an outage for success, a pending approval for a yes, and an old wish for an order. In the second, it read an approval that was given as still pending, asked for a second confirmation of a clear order, and recorded one contact twice. We read our own calls in those runs to find the faults, and wrote the fixes as general rules, with no company or case named in the code. No run has confirmed the last fixes: in the third, Gemini stopped answering after the second event.
+11. **The agent depends on one model provider.** During the observed model failures, deterministic checks could still run, while some customer work went unanswered. One unclear mail was handled conservatively by recording an opt-out. There is no second provider yet.
+12. **The stress test proves the guard, not the selling.** Its model picks calls at random. Whether the real model chooses the right end state for a company only shows in Sim Hours.
+13. **The check for unsupported claims in the market week is a model.** It can miss one, and it can refuse a true sentence. Prices, opt-outs, approvals and stop are checked by code.
+14. **Promises are found by their words.** A promise in an unusual form is not pinned and leaves the context with old messages.
+15. **The front door works by relay only.** It does not serve a signed public address.
 
 ## Note to the owner
 

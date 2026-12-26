@@ -91,7 +91,17 @@ class GeminiModel:
                 note = f"\n\nYour last answer did not match the schema: {str(e)[:400]}. Answer again with JSON only."
         raise BadAnswer("no valid answer after two tries")
 
+    @staticmethod
+    def _why(r):
+        """What Gemini said, short enough for a log. It never holds the key."""
+        if r is None:
+            return "no connection"
+        names = re.findall(r'"quotaId":\s*"([^"]+)"', r.text)
+        said = re.search(r'"message":\s*"([^"]{0,200})', r.text)
+        return f"{r.status_code} {' '.join(dict.fromkeys(names)) or (said[1] if said else r.text[:120])}"
+
     def _post(self, body, deadline=None):
+        r = None
         for i in range(5):
             with self.turn:
                 now = time.monotonic()          # up to the limit at once, then wait for the oldest call to be a minute old
@@ -105,15 +115,17 @@ class GeminiModel:
                 r = self.http.post(self.url, json=body, headers={"Authorization": f"Bearer {self.key}"}, timeout=max(1, min(60, deadline - time.monotonic())) if deadline else 60)
             except httpx.TransportError:
                 r = None
+            if r is not None and r.status_code == 429 and re.search(r"PerDay|per day", r.text, re.I):
+                raise ModelError(f"the Gemini quota for today is used up: {self._why(r)}")
             if r is None or r.status_code in (408, 429, 500, 502, 503, 504):
                 wait = 2 ** (i if deadline else i + 1)
                 if deadline and time.monotonic() + wait > deadline - 1:
-                    raise ModelError(f"Gemini answered {r.status_code if r is not None else 'nothing'} and there is no time to try again")
+                    raise ModelError(f"no time to try again. Gemini: {self._why(r)}")
                 time.sleep(wait); continue
             if r.status_code != 200:
                 raise ModelError(f"Gemini answered {r.status_code}: {r.text[:200]}")
             return r.json()
-        raise ModelError("Gemini did not answer after five tries")
+        raise ModelError(f"five tries failed. Gemini: {self._why(r)}")
 
     def _usage(self, u):
         pin, pout = self.price

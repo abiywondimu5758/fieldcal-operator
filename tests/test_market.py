@@ -768,3 +768,14 @@ def test_a_service_that_was_down_brings_the_event_back(sim, monkeypatch):
     m.steps = [[BOOK]]
     ev(d, "e2")
     assert len(w.made("calendar_book_call")) == 1
+
+
+def test_a_used_up_daily_quota_is_named_and_not_retried(monkeypatch):
+    from operator_agent import models
+    monkeypatch.setenv("GEMINI_API_KEY", "secret-key"); monkeypatch.setenv("GEMINI_MODEL", "m")
+    g, n = models.GeminiModel(), []
+    class R: status_code = 429; text = '{"error": {"message": "quota", "details": [{"quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier"}]}}'
+    g.http = type("H", (), {"post": lambda *a, **k: (n.append(1), R)[1]})()
+    with pytest.raises(models.ModelError, match="PerDay") as e:
+        g._post({})
+    assert len(n) == 1 and "secret-key" not in str(e.value)
