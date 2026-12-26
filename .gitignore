@@ -6,3 +6,7 @@ __pycache__/
 *.db-shm
 runs/*/checkpoints.db
 runs/market/*/session.db
+
+relay.log
+runs/latest/
+*.db
