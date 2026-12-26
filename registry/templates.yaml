@@ -1,0 +1,26 @@
+first:
+  version: 1
+  approved: false
+  body: |-
+    Hi {first_name},
+
+    {opening}
+
+    I am the sales agent for FieldCal, and I am an AI. {intro}
+
+    {ask}
+
+    Tell me to stop and I will not write again.
+  ask: Is there a small change in your backlog that you would want to test it on?
+followup:
+  version: 1
+  approved: false
+  body: |-
+    Hi {first_name},
+
+    {opening}
+
+    {ask}
+
+    Tell me to stop and I will not write again.
+  ask: Would one small change from your backlog be worth a try, or is this not a fit?

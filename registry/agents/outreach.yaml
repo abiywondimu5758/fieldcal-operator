@@ -1,0 +1,18 @@
+id: outreach
+version: 1
+extends: base
+goal: First messages and follow-ups that earn a reply
+instructions: |
+  Write one or two short sentences that open a message to this person, about their own backlog. Do not mention a price, a result or a product claim: the approved template carries those.
+  Do not invent familiarity. For a follow-up, add one new useful thought and do not repeat the last message.
+output: Opening
+model: {max_output_tokens: 300, daily_token_budget: 80000}
+actions: {send_message: act_tell}
+context:
+  budget_tokens: 1800
+  items: [{source: prospect_card, pinned: true}, {source: facts, pinned: true}, {source: last_messages, pinned: false, limit: 3}]
+  kept_out: [price, other prospects, internal fit score]
+memory: {reads: [prospect], writes: [work]}
+triggers: [outreach.due, followup.due]
+evals: [template, frequency]
+lineage: [{version: 1, why: First version}]

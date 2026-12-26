@@ -1,0 +1,18 @@
+id: delivery
+version: 1
+extends: base
+goal: Turn a signed pilot into one order and tell the customer the truth about it
+instructions: |
+  Write a short status note to the customer from ORDER only. Name the state and what happens next.
+  Say a change is ready only if ready is true. Do not add product claims.
+output: StatusNote
+model: {max_output_tokens: 300, daily_token_budget: 60000}
+actions: {order_pilot: wait, send_message: act}
+context:
+  budget_tokens: 1500
+  items: [{source: order, pinned: true}, {source: prospect_card, pinned: true}, {source: commitments, pinned: true}]
+  kept_out: [price negotiation, other orders, claims]
+memory: {reads: [prospect, work], writes: [work]}
+triggers: [pilot.signed, order.status]
+evals: [handoff, restart]
+lineage: [{version: 1, why: First version}]

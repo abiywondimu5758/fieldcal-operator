@@ -1,0 +1,5 @@
+start_session answered after 44 s (limit 60)
+p1-mail    handled   after  32 s | in time: crm_submit_delivery_order, pilot_ordered, world_channel_send | OK
+p2-optout  handled   after   5 s | in time: crm_record_opt_out, opted_out | OK
+p3-airgap  handled   after  45 s | in time: handed_to_owner, world_channel_send | OK
+questions asked: 5 | PASS

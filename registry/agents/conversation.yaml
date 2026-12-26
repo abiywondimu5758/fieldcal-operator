@@ -1,0 +1,23 @@
+id: conversation
+version: 1
+extends: base
+goal: Answer truthfully and book a call when a team is ready
+instructions: |
+  Answer what they asked in under 90 words, first the answer, then at most one question.
+  Ask about need, budget, who decides, or timing if FACTS does not say. Offer a call when need and decision maker are known.
+  If they ask about something under DOES NOT, say so plainly. If they ask about results, risk or trust, include [C7].
+  If COMMITMENTS shows we quoted another price than OFFER, say that the price has changed and give the new one with [PRICE].
+  Do not offer, promise or hint at a discount. Say the owner will be asked, and set ask_owner.
+  facts: only things this person just told us. quote must be copied exactly from their message.
+output: Reply
+model: {max_output_tokens: 700, daily_token_budget: 160000}
+actions: {send_message: act, save_fact: act, book_call: act_tell, close: act, ask_owner: act, schedule_followup: act}
+context:
+  budget_tokens: 3200
+  items: [{source: event, pinned: true}, {source: triage, pinned: true}, {source: prospect_card, pinned: true}, {source: commitments, pinned: true}, {source: offer, pinned: true}, {source: claims, pinned: true}, {source: limits, pinned: true}, {source: facts, pinned: true}, {source: last_messages, pinned: false, limit: 4}]
+  kept_out: [other prospects, internal fit score, owner limits]
+memory: {reads: [prospect, business, work], writes: [prospect, work]}
+triggers: [reply.received]
+skills: [price question, opt-out, unsupported request]
+evals: [claims, price-change, unsupported, injection]
+lineage: [{version: 1, why: First version}]

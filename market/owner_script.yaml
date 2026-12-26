@@ -1,0 +1,16 @@
+# What the owner does during the simulated four weeks. Written before the run.
+approvals:
+  message_template:first: {decision: approved, note: Good. I shortened the question., edit: {ask: "Is there one small change in your backlog that you would test it on?"}}
+  message_template:followup: {decision: approved, note: Fine as it is.}
+  order_pilot: {decision: approved, note: Go ahead.}
+  discount: {decision: rejected, note: The price and the payment terms stay as they are for everyone.}
+  referral: {decision: approved, note: Write to the person they named.}
+  question: {decision: approved, note: I will answer that on the call.}
+  bad_draft: {decision: rejected, note: I will write this one myself.}
+days:
+  15: {change_product: {id: delivery-harness, patch: {offer.price_usd: 500, offer.pilot.price_usd: 1500}, why: Review time per change was higher than planned}}
+  20: {kill_switch: true}
+  21: {kill_switch: false}
+faults:
+  crash: {day: 6, after: send_message}
+  order_status_down: [13]

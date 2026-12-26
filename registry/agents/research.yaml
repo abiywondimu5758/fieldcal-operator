@@ -1,0 +1,18 @@
+id: research
+version: 1
+extends: base
+goal: Decide whether a team fits a live product, with reasons that can be checked
+instructions: |
+  Compare the team with the product's fit signs and limits. Score 0 to 100.
+  A team whose main need is under DOES NOT is not a fit. quote must be copied exactly from the team profile.
+output: Fit
+model: {max_output_tokens: 300, daily_token_budget: 80000}
+actions: {save_fact: act, close: act}
+context:
+  budget_tokens: 1800
+  items: [{source: profile, pinned: true}, {source: product_fit, pinned: true}, {source: limits, pinned: true}]
+  kept_out: [price, messages, other prospects]
+memory: {reads: [business], writes: [prospect]}
+triggers: [prospect.new]
+evals: [fit]
+lineage: [{version: 1, why: First version}]

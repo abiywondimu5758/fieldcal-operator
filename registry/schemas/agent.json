@@ -1,0 +1,5 @@
+{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","additionalProperties":false,"required":["id","version","extends","goal","instructions","output","model","actions","context","memory","triggers","evals","lineage"],
+"properties":{"id":{"type":"string"},"version":{"type":"integer"},"extends":{"type":["string","null"]},"goal":{"type":"string"},"instructions":{"type":"string"},"output":{"type":"string"},
+"model":{"type":"object","required":["max_output_tokens","daily_token_budget"]},"actions":{"type":"object","additionalProperties":{"enum":["act","act_tell","wait"]}},
+"context":{"type":"object","required":["budget_tokens","items","kept_out"],"properties":{"budget_tokens":{"type":"integer"},"items":{"type":"array","items":{"type":"object","required":["source","pinned"]}},"kept_out":{"type":"array"}}},
+"memory":{"type":"object","required":["reads","writes"]},"triggers":{"type":"array"},"skills":{"type":"array"},"evals":{"type":"array"},"lineage":{"type":"array"}}}

@@ -1,0 +1,17 @@
+id: drift-watch
+version: 1
+status: draft
+owner: abiy-wondimu
+name: FieldCal Drift Watch
+delivers: A weekly review pack that lists sensors whose readings have drifted
+intro: Drift Watch lists the sensors whose readings have drifted, once a week [ABOUT].
+for_whom: Teams that run networks of field sensors
+fit_signs: [drift, sensor network, field sensors]
+offer: {unit: weekly pack, price_usd: null, price_note: No price until there is evidence, pilot: null, approved_discounts: []}
+delivery: {channel: owner-manual, tools: [], capacity: 0, lead_time_days: 0}
+evidence_repo: null
+evidence_commit: null
+claims: []
+does_not: [{id: N1, topics: [drift], text: It is a draft and cannot be bought yet}]
+objections: []
+lineage: [{version: 1, day: 0, by: owner, why: 'Second product, registered as data only'}]

@@ -1,0 +1,8 @@
+{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","additionalProperties":false,
+"required":["id","version","status","owner","name","delivers","intro","for_whom","fit_signs","offer","delivery","claims","does_not","lineage"],
+"properties":{"id":{"type":"string"},"version":{"type":"integer","minimum":1},"status":{"enum":["draft","live","paused","retired"]},"owner":{"type":"string"},"name":{"type":"string"},"delivers":{"type":"string"},"intro":{"type":"string"},"for_whom":{"type":"string"},"fit_signs":{"type":"array","items":{"type":"string"}},
+"offer":{"type":"object","required":["unit","price_usd","pilot","approved_discounts"],"properties":{"unit":{"type":"string"},"price_usd":{"type":["integer","null"],"minimum":1},"price_note":{"type":"string"},"pilot":{"type":["object","null"]},"approved_discounts":{"type":"array"}}},
+"delivery":{"type":"object","required":["channel","capacity"]},"evidence_repo":{"type":["string","null"]},"evidence_commit":{"type":["string","null"]},
+"claims":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["id","topics","text","evidence","measured","limit"],"properties":{"id":{"pattern":"^C[0-9]+$"},"topics":{"type":"array"},"text":{"type":"string"},"evidence":{"type":"string","minLength":3},"measured":{"type":"string"},"limit":{"type":"string"}}}},
+"does_not":{"type":"array","items":{"type":"object","required":["id","text"]}},"objections":{"type":"array"},"lineage":{"type":"array","minItems":1}},
+"allOf":[{"if":{"properties":{"status":{"const":"live"}}},"then":{"properties":{"claims":{"minItems":1},"evidence_repo":{"type":"string"},"offer":{"properties":{"price_usd":{"type":"integer"}}}}}}]}

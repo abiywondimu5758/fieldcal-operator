@@ -1,0 +1,8 @@
+.venv/
+.env
+__pycache__/
+.pytest_cache/
+*.db-wal
+*.db-shm
+runs/*/checkpoints.db
+runs/market/*/session.db

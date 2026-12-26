@@ -1,0 +1,38 @@
+id: delivery-harness
+version: 1
+status: live
+owner: abiy-wondimu
+name: Verified delivery harness
+delivers: Small, tracked software changes built from a written request and handed over with their evidence
+intro: |-
+  FieldCal sells small, tracked software changes built by a delivery harness [ABOUT]. It asks the client's own people about the requirements before it builds [C1]. Each release is tied to an order and an exact commit [C2].
+
+  It is early work. On its last unseen client only 2 of 42 outcomes were correct, so a person reviews every pilot change [C7].
+for_whom: Small software teams that build sensor, monitoring and field-data products
+fit_signs: [backlog, small team, software, integration, dashboard, export, ingestion]
+offer:
+  unit: accepted change
+  price_usd: 450
+  price_note: You pay only for changes your team accepts
+  pilot: {changes: 3, price_usd: 1350, days: 10}
+  approved_discounts: []
+delivery: {channel: factory-contract-v1, tools: [submit_order, order_status], capacity: 1, lead_time_days: 3}
+evidence_repo: https://github.com/abiywondimu5758/verified-delivery-harness
+evidence_commit: 487c45bf3757f822481103269416c60955a2e739
+claims:
+- {id: C1, topics: [requirements, discovery, brief, start, onboarding], text: It asks the client's own people about the requirements before it builds, evidence: conversations/interviews.jsonl, measured: '2026-12-19', limit: 13 saved interviews from one simulated client}
+- {id: C2, topics: [versions, trace, history, audit, change], text: Each release is tied to an order and an exact commit, evidence: RELEASES.md, measured: '2026-12-19', limit: two releases for one simulated client}
+- {id: C3, topics: [duplicate, retry, twice, reliability, exactly], text: 'In a simulated shift it handled 312 of 312 deliveries exactly once', evidence: evidence/debrief.txt, measured: '2026-12-19', limit: simulated traffic with little authority used}
+- {id: C4, topics: [speed, uptime, availability, late], text: 'In the same shift 306 of 312 deliveries were answered in time', evidence: evidence/debrief.txt, measured: '2026-12-19', limit: three timeouts and three tool errors}
+- {id: C5, topics: [test, quality, gate, review], text: A separate check runs before each release, evidence: checks/README.md, measured: '2026-12-19', limit: that check passed work that was wrong}
+- {id: C6, topics: [evidence, proof, verify, offline], text: The evidence for a run can be checked offline with one script, evidence: scripts/verify_evidence.py, measured: '2026-12-24', limit: it checks consistency and cannot vouch for the source}
+- {id: C7, topics: [results, accuracy, weakness, risk, correct, trust, test], text: 'On its last unseen client only 2 of 42 outcomes were correct, so a person reviews every pilot change', evidence: RESULTS.md, measured: '2026-12-19', limit: one graded simulation}
+does_not:
+- {id: N1, topics: [certify, certification, calibration, compliance], text: It does not certify instruments or data}
+- {id: N2, topics: [unattended, production, autonomous, access], text: It does not run unattended in a customer's production system}
+- {id: N3, topics: [firmware, embedded, hardware], text: It has not been tested on firmware or embedded code}
+- {id: N4, topics: [payment, refund, billing], text: It has not shown that it can complete payment or refund work}
+objections:
+- {topic: review, answer_claims: [C5, C7]}
+- {topic: trust, answer_claims: [C7, C2]}
+lineage: [{version: 1, day: 0, by: owner, why: "First entry, drawn from the harness claim register"}]
