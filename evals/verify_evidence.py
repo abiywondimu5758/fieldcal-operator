@@ -43,6 +43,13 @@ def main():
         mail = world.q("SELECT addr FROM mail")
         require(all(row["addr"].endswith(".example") for row in mail),
                 "archived mail includes an address outside the simulated namespace")
+        usage = [step["tokens"] for step in db_trace if step.get("tokens")]
+        input_tokens = sum(step["in"] for step in usage)
+        output_tokens = sum(step["out"] for step in usage)
+        require(input_tokens + output_tokens == sum(step["total"] for step in usage),
+                "recorded total tokens differ from input plus output")
+        print(f"Usage: {len(usage)} traced agent steps, {input_tokens:,} input tokens, "
+              f"{output_tokens:,} output tokens, {sum(step['calls'] for step in usage)} provider calls.")
         print(f"Verified {len(db_trace)} trace records, {len(mail)} sandbox messages, "
               "four memory snapshots, and three regenerated reports.")
 

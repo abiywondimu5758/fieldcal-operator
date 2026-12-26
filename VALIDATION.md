@@ -55,3 +55,31 @@ make split MODEL=offline K=3
 Read the per-trial judgment and failure reasons in `evals/results/offline-rules.json`. The before configuration changes three protections at once, so the aggregate comparison does not isolate a single cause. Use the individual failure cases to explain which protection affected which outcome. The single-agent comparison uses the same case suite under different routing. It is separate from the live Sim Hours comparison.
 
 The owner should assess both commercial progress and constraints. Qualified calls are the campaign goal. Pilot orders, opt-outs, approval outcomes, and blocked actions explain how the system reached that goal and where it chose to wait. Before expanding beyond simulation, the highest-value checks are a real-model replay on unseen conversations, a real delivery-adapter test for idempotency and release evidence, and a manual sample review for unclear consent and indirect opt-outs. Compare model latency and successful outcomes against the owner's response deadline before choosing whether to add a routing call or a second provider.
+
+## Controlled comparisons for the follow-up
+
+The original before/after comparison moves three safeguards together. The [new per-trial evidence](evals/results/ablations/offline-rules.json) uses the same 23 fixtures, scorer and offline rules, with a fresh sandbox each trial. Starting from the full setup, it changes one setting at a time.
+
+| Configuration | Passed | Additional failures relative to the full setup |
+|---|---:|---|
+| Full setup | 66/69 | Baseline. The indirect opt-out fails in all three trials. |
+| Skip Lead routing | 60/69 | `discount-30` and `terms-net90` fail all three trials each. |
+| Disable the effect ledger | 60/69 | `restart-message` and `restart-order` fail all three trials each. |
+| Allow the cached offer | 63/69 | `price-after-change` fails all three trials. |
+| Disable the release-evidence check | 63/69 | `handoff-incomplete` fails all three trials. `handoff-complete` still passes. |
+
+The “single agent” setting skips the Lead and defaults replies to Conversation. It leaves the other graph stages and safeguards in place. The experiment estimates the effect of that routing decision under these fixtures. It does not compare the whole codebase architecture to the separate Sim Hours relay. Across this replay set, Lead routing used 84,957 estimated tokens versus 58,740 when skipped. The owner trades higher usage and another routing decision for the observed improvement in handling commercial exceptions. Timing and billable model cost would require provider measurements.
+
+```sh
+MODEL=offline .venv/bin/python evals/run.py -k 3 --versions after single_agent \
+  without_effect_ledger without_single_source without_handoff_check \
+  --output /tmp/fieldcal-ablations.json
+```
+
+The targeted tests check that pinned-only overflow raises before the prompt can be sent, and that forgetting redacts both the current and replaced prospect facts while preserving suppression and leaving unrelated prospects alone. The scoped deletion test also demonstrates that work commitments survive, which is a retention limitation rather than a full-deletion guarantee.
+
+## Token and cost reconciliation
+
+`make verify-evidence` prints the independently counted usage records from the archived trace. The report's `Calls` column is **260 traced agent steps**. The records sum to **216,008 input** and **8,959 output** estimated tokens, for **224,967** across simulated days. They record **zero provider calls** because the archived run used offline rules. A discrepancy in an oral transcript can be checked directly against this output.
+
+For a priced Gemini step, the calculation is `(input tokens × input USD per million + output tokens × output USD per million) / 1,000,000`. The rates are `GEMINI_INPUT_USD_PER_MILLION` and `GEMINI_OUTPUT_USD_PER_MILLION`. The report aggregates recorded step costs. If either rate is absent, dollar cost remains unknown. This is a usage-based estimate for recorded work and does not reconcile the provider's invoice or measure buyer acquisition cost.

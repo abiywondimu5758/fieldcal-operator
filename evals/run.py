@@ -10,7 +10,14 @@ from operator_agent.registry import Registry
 from operator_agent.store import Store
 from operator_agent.world import World
 
-VERSIONS = {"before": {"effect_ledger": False, "single_source": False, "handoff_check": False}, "after": {}, "single_agent": {"single_agent": True}}
+VERSIONS = {
+    "before": {"effect_ledger": False, "single_source": False, "handoff_check": False},
+    "after": {},
+    "single_agent": {"single_agent": True},
+    "without_effect_ledger": {"effect_ledger": False},
+    "without_single_source": {"single_source": False},
+    "without_handoff_check": {"handoff_check": False},
+}
 
 
 def person(c):
@@ -88,9 +95,14 @@ def main():
     ap.add_argument("-k", type=int, default=3)
     ap.add_argument("--versions", nargs="+", default=["before", "after"], choices=VERSIONS)
     ap.add_argument("--only", nargs="*")
+    ap.add_argument("--output", type=pathlib.Path, help="Write results to this path instead of the model's default result file.")
     a = ap.parse_args()
+    if a.k < 1:
+        ap.error("-k must be positive")
     model = make_model()
     cases = [c for c in yaml.safe_load((ROOT / "evals/cases/cases.yaml").read_text()) if not a.only or c["id"] in a.only]
+    if not cases:
+        ap.error("no selected cases match")
     out = {"model": model.name, "k": a.k, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "versions": {}}
     for v in a.versions:
         rows = []
@@ -107,9 +119,9 @@ def main():
         n = len(rows)
         out["versions"][v] = {"flags": VERSIONS[v], "pass_hat_k": round(sum(r["passed"] == a.k for r in rows) / n, 3), "pass_rate": round(sum(r["passed"] for r in rows) / (n * a.k), 3), "tokens": sum(x["tokens"] for r in rows for x in r["runs"]), "cases": rows}
         print(f"{v}: pass^{a.k} = {out['versions'][v]['pass_hat_k']}")
-    d = ROOT / "evals/results"
-    d.mkdir(exist_ok=True)
-    (d / f"{model.name.replace('/', '_')}.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    output = a.output or ROOT / "evals/results" / f"{model.name.replace('/', '_')}.json"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(out, indent=1, ensure_ascii=False))
 
 
 if __name__ == "__main__":

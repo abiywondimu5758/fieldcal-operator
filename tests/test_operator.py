@@ -125,6 +125,37 @@ def test_a_replaced_fact_keeps_its_history(tmp_path):
     assert st.q("SELECT replaced_by FROM memory WHERE value='1000'")[0]["replaced_by"]
 
 
+def test_context_rejects_overflow_when_commitments_alone_exceed_budget(tmp_path):
+    op, st, _, prospect, _ = setup(tmp_path)
+    budget = op.r.agents["conversation"]["context"]["budget_tokens"]
+    st.remember("work", prospect["id"], "commitment:promise", "x" * (4 * budget + 4), "messages/m1", 2)
+    event = {"id": "e1", "day": 5, "kind": "reply.received", "prospect": prospect["id"], "payload": {"text": "Hello"}}
+    with pytest.raises(RuntimeError, match="pinned context.*over its.*budget"):
+        op.ctx.build("conversation", prospect, event, {"triage": {"intent": "question", "reason": ""}})
+
+
+def test_forget_redacts_prospect_history_and_keeps_suppression(tmp_path):
+    st = Store(tmp_path / "operator.db")
+    st.remember("prospect", "a", "budget", "1000", "inbound-1", 1)
+    st.remember("prospect", "a", "budget", "2000", "inbound-2", 2)
+    st.remember("prospect", "a", "opted_out", "yes", "optout", 3)
+    st.remember("work", "a", "commitment:call", "confirmed", "calendar", 3)
+    st.remember("prospect", "b", "budget", "3000", "other-person", 1)
+    st.add_event("inbound-2", 2, "reply.received", "a", text="changed")
+    st.x("UPDATE events SET status='done' WHERE id='inbound-2'")
+    st.x("INSERT INTO messages VALUES('inbound-2','a','in',2,'changed','{}')")
+
+    assert st.forget("a", 4) == 2
+    assert [row["key"] for row in st.recall("prospect", "a")] == ["opted_out"]
+    assert st.q("SELECT DISTINCT value,source,forgotten_day FROM memory WHERE subject='a' AND key='budget'") == [
+        {"value": "[forgotten]", "source": "[forgotten]", "forgotten_day": 4}
+    ]
+    assert st.one("SELECT body FROM messages WHERE id='inbound-2'")["body"] == "[forgotten]"
+    assert st.one("SELECT payload FROM events WHERE id='inbound-2'")["payload"] == "{}"
+    assert st.recall("work", "a")[0]["value"] == "confirmed"
+    assert st.recall("prospect", "b")[0]["value"] == "3000"
+
+
 def test_the_week_breaks_no_rule(week):
     reg, st, w, out = week
     gone = {m["subject"]: m["day"] for m in st.q("SELECT subject,day FROM memory WHERE key='opted_out'")}
