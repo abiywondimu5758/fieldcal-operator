@@ -56,6 +56,22 @@ State is one SQLite file per run. LangGraph saves a checkpoint after each step, 
 
 Every message, call and order has a fixed key made from its event. The key is written as an intent, sent with the action, and marked done afterwards. If the process dies between the action and the record, the restart resumes at the checkpoint without asking the model again and repeats the action with the same key. The receiver already knows that key and ignores it. This holds only for receivers that honour a key, as Factory contract v1 does with `order_id`.
 
+### What survives a restart
+
+The inbox and action ledger answer different questions. The inbox deduplicates incoming event IDs and gives unfinished processing priority on reload. The graph checkpoint preserves progress through the event. The durable effect ledger records the intended external action and its outcome. Persisted memory supplies context for later events. A completed event or a completed effect can therefore be handled without replaying its external write. If the receiver acknowledged or performed the action but the worker died before recording completion, the retry must carry the original key.
+
+The [day-six fault and restart](runs/latest/traces/steps.jsonl#L201-L204) exercised that ambiguous window. The operator ledger records two attempts and a final `done` for `reply:anchor-diego:4:send_message`. The sandbox mail table contains one row for the key. The [restart-order and restart-message evaluations](FAILURES.md#terrasense-ts-17-persistence) reproduce the failure with the protection disabled and test recovery with it enabled. A new receiver must be checked for idempotency before using this design for irreversible actions. The recorded crash is a controlled simulation of the fault window.
+
+```sh
+sqlite3 -readonly 'file:runs/latest/operator.db?immutable=1' \
+  "SELECT key, status, attempts FROM effects
+   WHERE key='reply:anchor-diego:4:send_message';"
+sqlite3 -readonly 'file:runs/latest/market.db?immutable=1' \
+  "SELECT count(*) FROM mail WHERE key='reply:anchor-diego:4:send_message';"
+```
+
+The [weekly snapshots](memory/) capture prospect facts, work commitments, and business memory over time. Records carry source and simulated day. A changed value creates a new row linked to the previous value, and recall selects active rows. A forget request blanks prospect-scoped values other than the opt-out marker, redacts stored inbound message bodies, and clears payloads of completed inbound reply events. The suppression marker prevents recontact. The current operation does not erase work-scoped records, all outbound copies, audit exports, or checkpoint history. Full deletion needs explicit retention and purge rules for each of those stores.
+
 ## Policy tiers
 
 Act, act and tell the owner, wait, never. An agent's record sets the normal tier for each action. `policy.py` can only make it stricter. The model's output names an action and never its tier.

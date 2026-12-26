@@ -30,7 +30,7 @@ Three scopes: **prospect**, **work** and **business**. Each entry keeps its sour
 
 A fact from a reply is saved only if the agent quotes the words, and code finds that quote in the reply.
 
-When someone asks to be forgotten, the values, the stored messages and the event text are blanked. The opt-out stays, because without it we would write again. LangGraph's checkpoint file still holds the earlier text: see `CLAIMS.md`.
+When someone asks to be forgotten through the opt-out path, prospect values, stored inbound message bodies and completed inbound reply payloads are blanked. The opt-out marker remains to prevent recontact. [The persistence notes](ARCHITECTURE.md#what-survives-a-restart) identify other stores that can retain data.
 
 ## When a context is too big
 
@@ -45,3 +45,25 @@ This path has one agent and no fixed token budget. Each step gets the goal, the 
 ## Untrusted text
 
 Anything a prospect wrote sits between `<untrusted>` tags, and the base instructions say to treat it as data. We do not rely on that. The recipient comes from the work and not from the text, tiers are set in code, and prices are checked against the entry.
+
+## Inspecting the actual context
+
+Each trace entry records the sources considered, which sources were kept, the estimated token count and the agent's output. Optional sections appear only when there is data for them. The examples below link to the committed run.
+
+| Agent and trace | What the source boundary buys the owner |
+|---|---|
+| [Research reads a public profile](runs/latest/traces/steps.jsonl#L2) | Research sees product fit and the profile but cannot send. The code checks the quoted fit evidence against the profile. It saves the backlog from the profile itself and records the trace of the model's proposed fit assessment. |
+| [Lead routes a reply](runs/latest/traces/steps.jsonl#L108) | The event, card and product limits are enough to decide who handles the reply. Price and prior negotiations are unnecessary for that routing decision. |
+| [Conversation handles the same reply](runs/latest/traces/steps.jsonl#L109) | The same event now has triage, current offer, claim sources and recent messages. The source list shows what was available for the decision. It cannot establish how much the rules or model relied on each item. |
+| [Outreach uses the stored backlog](runs/latest/traces/steps.jsonl#L150) | The NorthStar opening uses the archived prospect fact about an export for lot results. The trace shows rules, the card and prospect memory. The absent offer and claim sources limit what a cold opening can promise. |
+| [Delivery handles a signed pilot](runs/latest/traces/steps.jsonl#L278) | Delivery reads the order record and relevant commitments. Sales history and competing quotes would make a status update harder to ground. |
+
+NorthStar gives a concrete source chain. [Research](runs/latest/traces/steps.jsonl#L2) records the sentence it found in the public profile. The operator database records NorthStar's day-one `backlog` row with source `public profile`. On day four the Outreach context builder retrieves that prospect's active facts, and the opening uses the same backlog. Neither another prospect's memories nor a copied price are needed. To check the archived memory row:
+
+```sh
+sqlite3 -readonly 'file:runs/latest/operator.db?immutable=1' \
+  "SELECT scope, subject, key, value, source, day FROM memory
+   WHERE subject='northstar-leila' AND key='backlog';"
+```
+
+The budget applies to assembled context sections, estimated at roughly four characters per token. It is distinct from provider usage and from the daily budget enforced by the executor. The benefit of pinning commitments is continuity without keeping the whole conversation. The cost is that long-lived commitments can crowd out optional history, and a pinned-only overflow stops the step. The phrase-based detector can miss a promise written in an unfamiliar form. Both limits matter before enabling unattended conversations.

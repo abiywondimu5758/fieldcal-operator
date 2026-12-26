@@ -19,6 +19,8 @@
 
 The qualified-call figure is calculated from end-of-run memory. The weekly forecast uses pipeline stages as a progress proxy. See [the measurement definition](VALIDATION.md#measuring-the-owners-goal).
 
+Forgetting is scoped to prospect memory, inbound bodies and completed inbound event payloads. Work records, outbound copies, trace exports and checkpoints can still retain information. The submitted run used simulated records. See [persistence and deletion boundaries](ARCHITECTURE.md#what-survives-a-restart).
+
 0. **Unless `RESULTS.md` names a Gemini model, the four-week run and the evals used the offline stand-in.** It is a set of rules. Those results show that the system works end to end: restarts, approvals, opt-outs and claims. They say nothing about how well a language model writes or judges, and they have no real cost. The only runs with a real model are the ones in Sim Hours (gap 10).
 1. **We wrote the market.** The prospects follow scripts and are easier than real people. The calls booked say nothing about real demand.
 2. **The order channel is a stand-in.** It uses the Factory contract v1 names and states. The pilots were not sent to the real harness.

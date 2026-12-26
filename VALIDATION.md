@@ -30,3 +30,28 @@ The [owner registry](registry/owner.yaml) sets a target of eight qualified calls
 | Cost | The [results report](RESULTS.md#cost) groups usage records by agent and simulated day. Its “Calls” column counts traced agent steps. The offline usage is estimated and provider cost is unknown. |
 
 The [Sim Hours debriefs](evals/results/sim-hours-runs.md) record a separate evaluation of the relay market path. The offline run cannot validate performance on that path. [CLAIMS.md](CLAIMS.md) records the limits of the evidence, including what survives a request to forget and where a model judgment is still required.
+
+## Control decisions and their evidence
+
+| Decision | Why it matters | What to inspect |
+|---|---|---|
+| The model proposes an action and code applies its authority tier | The owner can delegate reversible work while retaining authority over changes to terms and pilot orders. A new approval creates a handoff and can delay a buyer. | Compare the owner registry with the act, notify, approval, and refusal examples in [AUTONOMY.md](AUTONOMY.md). An action's eligibility depends on the agent, scope, and current state. |
+| The offer comes from a versioned product entry | An earlier quote can survive in history after the owner changes the price. The current entry supplies the authorized amount, while retained commitments tell Conversation when it must explain a change. | The [day-15 simulated price change](runs/latest/traces/steps.jsonl#L511) is an owner-script event. It is separate from the owner's approved starting offer. The Coastal eval exercises the stale-copy failure. |
+| Consent needs grounded customer words | Earlier interest is useful context for a follow-up. Using it as authority to order risks an unwanted commitment. | In the relay path, the model proposes a quote from the customer's mail and code verifies the quote's presence. Quote presence by itself cannot settle ambiguous intent. A required owner approval remains an additional check. |
+| Halt work when the owner invokes stop | Stopping trades immediate service availability for owner control. An effect that completed before stop may require human reconciliation. | The offline trace records [stop and resume on days 20 and 21](runs/latest/traces/steps.jsonl#L535-L536). The relay path separately tests repeated stop, delivery after stop, and stop during an event. |
+| Describe readiness using release evidence | A buyer can act on a premature handoff, so a live status alone is insufficient. | Compare incomplete and complete handoffs in [FAILURES.md](FAILURES.md). The incomplete case exercises the actual wording and delivery policy. The real delivery backend would still need integration tests. |
+
+## Repeating the evaluation
+
+Run this in a scratch checkout if you want to regenerate the baseline. The archived reports in the submission are independently checked by `make verify-evidence`.
+
+```sh
+make setup
+make verify-evidence
+make test
+make split MODEL=offline K=3
+```
+
+Read the per-trial judgment and failure reasons in `evals/results/offline-rules.json`. The before configuration changes three protections at once, so the aggregate comparison does not isolate a single cause. Use the individual failure cases to explain which protection affected which outcome. The single-agent comparison uses the same case suite under different routing. It is separate from the live Sim Hours comparison.
+
+The owner should assess both commercial progress and constraints. Qualified calls are the campaign goal. Pilot orders, opt-outs, approval outcomes, and blocked actions explain how the system reached that goal and where it chose to wait. Before expanding beyond simulation, the highest-value checks are a real-model replay on unseen conversations, a real delivery-adapter test for idempotency and release evidence, and a manual sample review for unclear consent and indirect opt-outs. Compare model latency and successful outcomes against the owner's response deadline before choosing whether to add a routing call or a second provider.
